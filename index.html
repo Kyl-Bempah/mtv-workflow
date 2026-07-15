@@ -1,0 +1,1252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MTV & KubeV2V — Leadership Analysis · May 2026</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<style>
+  :root {
+    --rh-red:    #ee0000;
+    --rh-dark:   #151515;
+    --rh-card:   #1e1e1e;
+    --rh-border: #2e2e2e;
+    --rh-blue:   #06c;
+    --rh-cyan:   #009596;
+    --rh-green:  #3e8635;
+    --rh-orange: #ec7a08;
+    --rh-purple: #a18fff;
+    --rh-text:   #e0e0e0;
+    --rh-muted:  #8a8a8a;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; overflow: hidden; font-family: 'Segoe UI', Arial, sans-serif; background: var(--rh-dark); color: var(--rh-text); }
+
+  #deck { width: 100vw; height: 100vh; position: relative; }
+  .slide {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    opacity: 0; pointer-events: none;
+    transition: opacity .4s ease;
+    overflow: hidden;
+  }
+  .slide.active { opacity: 1; pointer-events: all; }
+
+  #nav {
+    position: fixed; right: 18px; top: 50%; transform: translateY(-50%);
+    display: flex; flex-direction: column; gap: 9px; z-index: 100;
+  }
+  .dot {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--rh-border); border: 1px solid var(--rh-muted);
+    cursor: pointer; transition: background .25s, transform .2s;
+  }
+  .dot.active { background: var(--rh-red); transform: scale(1.4); }
+  .dot:hover   { background: var(--rh-muted); }
+
+  #prev, #next {
+    position: fixed; bottom: 24px;
+    background: var(--rh-card); border: 1px solid var(--rh-border);
+    color: var(--rh-text); padding: 8px 20px; border-radius: 6px;
+    cursor: pointer; font-size: 18px; z-index: 100;
+    transition: background .2s;
+  }
+  #prev { left: calc(50% - 70px); }
+  #next { left: calc(50% + 10px); }
+  #prev:hover, #next:hover { background: var(--rh-border); }
+  #slide-counter {
+    position: fixed; bottom: 29px; left: 50%; transform: translateX(-50%);
+    font-size: 12px; color: var(--rh-muted); z-index: 100; pointer-events: none;
+  }
+
+  .slide-header {
+    padding: 26px 48px 0;
+    display: flex; align-items: center; gap: 14px;
+  }
+  .slide-header .label {
+    font-size: 10px; font-weight: 700; letter-spacing: 2px;
+    text-transform: uppercase; color: var(--rh-red);
+  }
+  .slide-header h2 { font-size: 21px; font-weight: 700; color: #fff; }
+  .slide-body {
+    flex: 1; padding: 16px 48px 68px;
+    display: flex; gap: 18px; overflow: hidden;
+  }
+  .card {
+    background: var(--rh-card); border: 1px solid var(--rh-border);
+    border-radius: 10px; padding: 16px;
+  }
+  .card-title {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--rh-muted); margin-bottom: 10px;
+  }
+  .half  { flex: 1; }
+  .two-thirds { flex: 0 0 calc(66% - 9px); }
+
+  .stat-row { display: flex; gap: 12px; }
+  .stat {
+    flex: 1; background: var(--rh-card); border: 1px solid var(--rh-border);
+    border-radius: 10px; padding: 12px 14px; text-align: center;
+  }
+  .stat-val { font-size: 26px; font-weight: 800; color: #fff; line-height: 1; }
+  .stat-lbl { font-size: 10px; color: var(--rh-muted); margin-top: 4px; }
+
+  /* Slide 1 */
+  #s1 { background: radial-gradient(ellipse at 70% 50%, #1a0808 0%, var(--rh-dark) 60%); }
+  #s1 .hero { flex:1; display:flex; flex-direction:column; justify-content:center; padding:0 80px; }
+  #s1 .eyebrow { font-size:10px; font-weight:700; letter-spacing:3px; text-transform:uppercase; color:var(--rh-red); margin-bottom:14px; }
+  #s1 h1 { font-size:46px; font-weight:900; line-height:1.1; color:#fff; }
+  #s1 h1 span { color:var(--rh-red); }
+  #s1 .sub { font-size:20px; color:var(--rh-muted); margin-top:6px; margin-bottom:8px; font-weight:300; }
+  #s1 .red-line { width:56px; height:4px; background:var(--rh-red); margin:22px 0; border-radius:2px; }
+  #s1 .metrics { display:flex; gap:36px; flex-wrap:wrap; }
+  #s1 .metric-val { font-size:34px; font-weight:900; color:#fff; line-height:1; }
+  #s1 .metric-lbl { font-size:10px; color:var(--rh-muted); text-transform:uppercase; letter-spacing:1.5px; margin-top:2px; }
+
+  /* tags */
+  .tags { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .tag { font-size:11px; padding:3px 10px; border-radius:20px; border:1px solid; font-weight:600; }
+  .tag-red    { color:var(--rh-red);    border-color:var(--rh-red);    background:rgba(238,0,0,.08); }
+  .tag-blue   { color:#4fc3f7;          border-color:#4fc3f7;          background:rgba(79,195,247,.08); }
+  .tag-green  { color:#69db7c;          border-color:#69db7c;          background:rgba(105,219,124,.08); }
+  .tag-orange { color:var(--rh-orange); border-color:var(--rh-orange); background:rgba(236,122,8,.08); }
+  .tag-purple { color:var(--rh-purple); border-color:var(--rh-purple); background:rgba(161,143,255,.08); }
+  .tag-cyan   { color:var(--rh-cyan);   border-color:var(--rh-cyan);   background:rgba(0,149,150,.08); }
+
+  /* step list */
+  .step-list { display:flex; flex-direction:column; gap:8px; }
+  .step { display:flex; align-items:flex-start; gap:10px; }
+  .step-num { width:22px; height:22px; border-radius:50%; background:var(--rh-red); color:#fff; font-size:11px; font-weight:800; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:1px; }
+  .step-txt .title { font-size:13px; font-weight:700; color:#fff; }
+  .step-txt .desc  { font-size:11px; color:var(--rh-muted); margin-top:1px; }
+
+  /* person grid */
+  .person { background:var(--rh-card); border:1px solid var(--rh-border); border-radius:8px; padding:10px 12px; }
+  .person-name  { font-size:13px; font-weight:700; color:#fff; }
+  .person-role  { font-size:11px; color:var(--rh-muted); }
+  .person-focus { font-size:11px; color:#4fc3f7; margin-top:2px; }
+
+  /* progress */
+  .prog-row { display:flex; align-items:center; gap:10px; margin-bottom:7px; }
+  .prog-lbl { width:130px; font-size:11px; flex-shrink:0; }
+  .prog-track { flex:1; height:7px; background:var(--rh-border); border-radius:4px; overflow:hidden; }
+  .prog-fill  { height:100%; border-radius:4px; }
+  .prog-pct   { width:34px; text-align:right; font-size:11px; color:var(--rh-muted); flex-shrink:0; }
+
+  /* swimlane */
+  .swimlane { display:flex; flex-direction:column; gap:6px; }
+  .lane { display:flex; align-items:center; gap:10px; }
+  .lane-label { width:120px; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:1px; color:var(--rh-muted); text-align:right; flex-shrink:0; }
+  .lane-bar { height:26px; border-radius:4px; display:flex; align-items:center; padding:0 10px; font-size:11px; font-weight:600; color:#fff; }
+
+  /* timeline */
+  .timeline { position:relative; padding-left:18px; }
+  .timeline::before { content:''; position:absolute; left:0; top:8px; bottom:8px; width:2px; background:var(--rh-border); }
+  .tl-item { position:relative; margin-bottom:9px; }
+  .tl-item::before { content:''; position:absolute; left:-22px; top:6px; width:9px; height:9px; border-radius:50%; background:var(--rh-red); border:2px solid var(--rh-dark); }
+  .tl-date { font-size:10px; color:var(--rh-muted); font-weight:700; }
+  .tl-text { font-size:12px; color:var(--rh-text); }
+
+  /* opp */
+  .opp { background:var(--rh-card); border:1px solid var(--rh-border); border-radius:8px; padding:11px 13px; display:flex; gap:10px; align-items:flex-start; margin-bottom:8px; }
+  .opp-icon { font-size:18px; flex-shrink:0; line-height:1.1; }
+  .opp-title { font-size:13px; font-weight:700; color:#fff; }
+  .opp-desc  { font-size:11px; color:var(--rh-muted); margin-top:2px; line-height:1.5; }
+  .opp-impact { font-size:10px; font-weight:700; padding:2px 7px; border-radius:4px; }
+  .high-impact { background:rgba(238,0,0,.15); color:var(--rh-red); }
+  .med-impact  { background:rgba(236,122,8,.15); color:var(--rh-orange); }
+
+  .legend { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }
+  .legend-item { display:flex; align-items:center; gap:5px; font-size:11px; }
+  .legend-dot { width:9px; height:9px; border-radius:50%; flex-shrink:0; }
+</style>
+</head>
+<body>
+<div id="deck">
+
+<!-- ══ SLIDE 1 — TITLE ══ -->
+<div class="slide active" id="s1">
+  <div class="hero">
+    <div class="eyebrow">Red Hat Engineering · Leadership Briefing · May 2026</div>
+    <h1>Migration Toolkit for<br><span>Virtualization</span></h1>
+    <div class="sub">Workflow Analysis &amp; Modernization Roadmap</div>
+    <div class="red-line"></div>
+    <div class="metrics">
+      <div>
+        <div class="metric-val" style="color:var(--rh-red)">5,500<span style="font-size:20px">+</span></div>
+        <div class="metric-lbl">Jira Tickets (all-time)</div>
+      </div>
+      <div>
+        <div class="metric-val" style="color:#4fc3f7">43</div>
+        <div class="metric-lbl">GitHub Repos</div>
+      </div>
+      <div>
+        <div class="metric-val" style="color:#69db7c">20</div>
+        <div class="metric-lbl">Active Repos</div>
+      </div>
+      <div>
+        <div class="metric-val" style="color:var(--rh-purple)">17<span style="font-size:20px">+</span></div>
+        <div class="metric-lbl">Named Engineers</div>
+      </div>
+      <div>
+        <div class="metric-val" style="color:var(--rh-orange)">8</div>
+        <div class="metric-lbl">Active Workstreams</div>
+      </div>
+      <div>
+        <div class="metric-val" style="color:var(--rh-cyan)">6,379<span style="font-size:20px">+</span></div>
+        <div class="metric-lbl">Forklift PRs</div>
+      </div>
+    </div>
+    <div style="margin-top:28px;font-size:12px;color:var(--rh-muted)">
+      Based on full Jira project pagination · kubev2v GitHub org · Google Drive analysis documents · May 15, 2026
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 2 — ECOSYSTEM ══ -->
+<div class="slide" id="s2">
+  <div class="slide-header">
+    <div><div class="label">Architecture</div><h2>The kubev2v Ecosystem — 3-Layer Model</h2></div>
+  </div>
+  <div class="slide-body" style="flex-direction:column;gap:12px;padding-bottom:68px">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center">
+      <svg width="100%" height="100%" viewBox="0 0 900 340" style="max-height:300px">
+        <defs>
+          <marker id="arr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#555"/>
+          </marker>
+        </defs>
+
+        <!-- Layer bands -->
+        <text x="10" y="52" fill="#444" font-size="9" font-weight="700" letter-spacing="2" font-family="sans-serif">LAYER 3 · AGENTIC</text>
+        <rect x="105" y="25" width="780" height="78" rx="7" fill="#180808" stroke="#ee0000" stroke-width="1" stroke-dasharray="5,3" opacity=".9"/>
+
+        <text x="10" y="140" fill="#444" font-size="9" font-weight="700" letter-spacing="2" font-family="sans-serif">LAYER 2 · PLANNING</text>
+        <rect x="105" y="113" width="780" height="72" rx="7" fill="#08081a" stroke="#4fc3f7" stroke-width="1" stroke-dasharray="5,3" opacity=".9"/>
+
+        <text x="10" y="235" fill="#444" font-size="9" font-weight="700" letter-spacing="2" font-family="sans-serif">LAYER 1 · CORE</text>
+        <rect x="105" y="208" width="780" height="100" rx="7" fill="#081808" stroke="#69db7c" stroke-width="1" stroke-dasharray="5,3" opacity=".9"/>
+
+        <!-- Agentic row -->
+        <rect x="120" y="35"  width="120" height="55" rx="5" fill="#1e1e1e" stroke="#ee0000" stroke-width="1.5"/>
+        <text x="180" y="60"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">mtv-agent</text>
+        <text x="180" y="75"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">AI migration assistant</text>
+
+        <rect x="255" y="35"  width="120" height="55" rx="5" fill="#1e1e1e" stroke="#ee0000" stroke-width="1.5"/>
+        <text x="315" y="60"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">mtv-skills</text>
+        <text x="315" y="75"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">skill library</text>
+
+        <rect x="390" y="35"  width="140" height="55" rx="5" fill="#1e1e1e" stroke="#ee0000" stroke-width="1.5"/>
+        <text x="460" y="60"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">oma-service-mcp</text>
+        <text x="460" y="75"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">MCP orchestration</text>
+
+        <rect x="545" y="35"  width="140" height="55" rx="5" fill="#1e1e1e" stroke="#ee0000" stroke-width="1.5"/>
+        <text x="615" y="60"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">oma-lightspeed</text>
+        <text x="615" y="75"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">natural language UI</text>
+
+        <rect x="700" y="35"  width="110" height="55" rx="5" fill="#1e1e1e" stroke="#a18fff" stroke-width="1.5"/>
+        <text x="755" y="58"  text-anchor="middle" fill="#a18fff" font-size="12" font-weight="700" font-family="sans-serif">CodeRabbit</text>
+        <text x="755" y="72"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">AI code review ✓</text>
+
+        <!-- Planning row -->
+        <rect x="120" y="123" width="190" height="52" rx="5" fill="#1e1e1e" stroke="#4fc3f7" stroke-width="1.5"/>
+        <text x="215" y="148" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">migration-planner</text>
+        <text x="215" y="163" text-anchor="middle" fill="#4fc3f7" font-size="10" font-family="sans-serif">-agent · -api · -ui</text>
+
+        <rect x="330" y="123" width="200" height="52" rx="5" fill="#1e1e1e" stroke="#4fc3f7" stroke-width="1.5"/>
+        <text x="430" y="148" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">migration-planner-ui</text>
+        <text x="430" y="163" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">standalone React assessment UI</text>
+
+        <rect x="550" y="123" width="325" height="52" rx="5" fill="#1e1e1e" stroke="#888" stroke-width="1.5"/>
+        <text x="712" y="148" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">Konflux CI / Tekton Pipelines</text>
+        <text x="712" y="163" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">build · release · advisories</text>
+
+        <!-- Core row -->
+        <rect x="120" y="218" width="190" height="80" rx="5" fill="#1e1e1e" stroke="#69db7c" stroke-width="2"/>
+        <text x="215" y="243" text-anchor="middle" fill="#fff" font-size="13" font-weight="800" font-family="sans-serif">Forklift Core</text>
+        <text x="215" y="258" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">4,200+ commits · 177⭐</text>
+        <text x="215" y="273" text-anchor="middle" fill="#69db7c" font-size="10" font-family="sans-serif">forklift-operator</text>
+        <text x="215" y="286" text-anchor="middle" fill="#69db7c" font-size="10" font-family="sans-serif">forklift-console-plugin</text>
+
+        <rect x="325" y="218" width="155" height="80" rx="5" fill="#1e1e1e" stroke="#69db7c" stroke-width="1.5"/>
+        <text x="402" y="243" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">virt-v2v-wrapper</text>
+        <text x="402" y="258" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">VM conversion layer</text>
+        <text x="402" y="273" text-anchor="middle" fill="#69db7c" font-size="10" font-family="sans-serif">must-gather</text>
+        <text x="402" y="286" text-anchor="middle" fill="#69db7c" font-size="10" font-family="sans-serif">forklift-documentation</text>
+
+        <rect x="495" y="218" width="190" height="80" rx="5" fill="#1e1e1e" stroke="#ec7a08" stroke-width="2"/>
+        <text x="590" y="243" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">Storage Offload / XCOPY</text>
+        <text x="590" y="258" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">copy-offload via vendor APIs</text>
+        <text x="590" y="273" text-anchor="middle" fill="#ec7a08" font-size="10" font-family="sans-serif">Dell PowerStore/Flex</text>
+        <text x="590" y="286" text-anchor="middle" fill="#ec7a08" font-size="10" font-family="sans-serif">HPE · Pure · IBM · Infinidat</text>
+
+        <rect x="700" y="218" width="175" height="80" rx="5" fill="#1e1e1e" stroke="#4fc3f7" stroke-width="1.5"/>
+        <text x="787" y="243" text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">CCLM</text>
+        <text x="787" y="258" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">cross-cluster live migration</text>
+        <text x="787" y="273" text-anchor="middle" fill="#4fc3f7" font-size="10" font-family="sans-serif">HyperV iSCSI</text>
+        <text x="787" y="286" text-anchor="middle" fill="#4fc3f7" font-size="10" font-family="sans-serif">EC2 provider</text>
+
+        <!-- Connector lines -->
+        <line x1="215" y1="218" x2="215" y2="175" stroke="#3e8635" stroke-width="1.5" marker-end="url(#arr)"/>
+        <line x1="215" y1="123" x2="180" y2="90"  stroke="#0066cc" stroke-width="1.5" marker-end="url(#arr)"/>
+      </svg>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val" style="color:#69db7c">43</div><div class="stat-lbl">Total Org Repos</div></div>
+      <div class="stat"><div class="stat-val" style="color:#4fc3f7">20</div><div class="stat-lbl">Actively Maintained</div></div>
+      <div class="stat"><div class="stat-val" style="color:var(--rh-orange)">3</div><div class="stat-lbl">Architecture Layers</div></div>
+      <div class="stat"><div class="stat-val" style="color:var(--rh-purple)">4</div><div class="stat-lbl">Agentic Repos Live</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 3 — MIGRATION FLOW ══ -->
+<div class="slide" id="s3">
+  <div class="slide-header">
+    <div><div class="label">Product</div><h2>End-to-End Migration Flow</h2></div>
+  </div>
+  <div class="slide-body" style="flex-direction:column;gap:12px;padding-bottom:68px">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center">
+      <svg width="100%" height="100%" viewBox="0 0 920 290" style="max-height:260px">
+        <defs>
+          <marker id="arr2" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+            <path d="M0,0 L0,7 L9,3.5 z" fill="#ee0000"/>
+          </marker>
+          <marker id="arr3" markerWidth="9" markerHeight="9" refX="7" refY="3.5" orient="auto">
+            <path d="M0,0 L0,7 L9,3.5 z" fill="#555"/>
+          </marker>
+        </defs>
+
+        <!-- Sources box -->
+        <rect x="5" y="10" width="145" height="270" rx="7" fill="#1a1a1a" stroke="#2e2e2e"/>
+        <text x="77" y="30" text-anchor="middle" fill="#666" font-size="9" font-weight="700" letter-spacing="2" font-family="sans-serif">SOURCES</text>
+        <rect x="15" y="36" width="125" height="34" rx="4" fill="#2a2a2a" stroke="#ef9b20" stroke-opacity=".5"/>
+        <text x="77" y="58" text-anchor="middle" fill="#ef9b20" font-size="13" font-weight="700" font-family="sans-serif">VMware</text>
+        <rect x="15" y="76" width="125" height="34" rx="4" fill="#2a2a2a" stroke="#b0bec5" stroke-opacity=".5"/>
+        <text x="77" y="98" text-anchor="middle" fill="#b0bec5" font-size="13" font-weight="700" font-family="sans-serif">oVirt / RHV</text>
+        <rect x="15" y="116" width="125" height="34" rx="4" fill="#2a2a2a" stroke="#ef5350" stroke-opacity=".5"/>
+        <text x="77" y="138" text-anchor="middle" fill="#ef5350" font-size="13" font-weight="700" font-family="sans-serif">OpenStack</text>
+        <rect x="15" y="156" width="125" height="34" rx="4" fill="#2a2a2a" stroke="#ff9800" stroke-opacity=".5"/>
+        <text x="77" y="178" text-anchor="middle" fill="#ff9800" font-size="13" font-weight="700" font-family="sans-serif">AWS EC2</text>
+        <rect x="15" y="196" width="125" height="34" rx="4" fill="#2a2a2a" stroke="#90caf9" stroke-opacity=".5"/>
+        <text x="77" y="218" text-anchor="middle" fill="#90caf9" font-size="13" font-weight="700" font-family="sans-serif">Hyper-V</text>
+        <rect x="15" y="236" width="125" height="34" rx="4" fill="#1e1e1e" stroke="#333"/>
+        <text x="77" y="258" text-anchor="middle" fill="#555" font-size="11" font-family="sans-serif">+ more…</text>
+
+        <!-- Source → MTV arrows -->
+        <line x1="150" y1="53"  x2="238" y2="90"  stroke="#444" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="150" y1="93"  x2="238" y2="120" stroke="#444" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="150" y1="133" x2="238" y2="145" stroke="#444" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="150" y1="173" x2="238" y2="168" stroke="#444" stroke-width="1.5" marker-end="url(#arr2)"/>
+        <line x1="150" y1="213" x2="238" y2="192" stroke="#444" stroke-width="1.5" marker-end="url(#arr2)"/>
+
+        <!-- MTV Engine -->
+        <rect x="238" y="50" width="295" height="210" rx="9" fill="#180808" stroke="#ee0000" stroke-width="2"/>
+        <text x="385" y="73" text-anchor="middle" fill="#ee0000" font-size="10" font-weight="700" letter-spacing="2" font-family="sans-serif">MTV / FORKLIFT ENGINE</text>
+        <rect x="252" y="82"  width="267" height="30" rx="4" fill="#2a0a0a" stroke="#ee0000" stroke-opacity=".4"/>
+        <text x="385" y="101" text-anchor="middle" fill="#fff" font-size="12" font-weight="600" font-family="sans-serif">1. Inventory &amp; Assessment</text>
+        <rect x="252" y="118" width="267" height="30" rx="4" fill="#2a0a0a" stroke="#ee0000" stroke-opacity=".4"/>
+        <text x="385" y="137" text-anchor="middle" fill="#fff" font-size="12" font-weight="600" font-family="sans-serif">2. Network &amp; Storage Mapping</text>
+        <rect x="252" y="154" width="267" height="30" rx="4" fill="#2a0a0a" stroke="#ee0000" stroke-opacity=".4"/>
+        <text x="385" y="173" text-anchor="middle" fill="#fff" font-size="12" font-weight="600" font-family="sans-serif">3. virt-v2v Conversion</text>
+        <rect x="252" y="191" width="124" height="58" rx="4" fill="#2a0a0a" stroke="#ec7a08" stroke-width="1.5"/>
+        <text x="314" y="214" text-anchor="middle" fill="#ec7a08" font-size="11" font-weight="700" font-family="sans-serif">4a. Cold Copy</text>
+        <text x="314" y="230" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">CBT / snapshot</text>
+        <rect x="393" y="191" width="124" height="58" rx="4" fill="#2a0a0a" stroke="#4fc3f7" stroke-width="1.5"/>
+        <text x="455" y="214" text-anchor="middle" fill="#4fc3f7" font-size="11" font-weight="700" font-family="sans-serif">4b. XCOPY Offload</text>
+        <text x="455" y="230" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">vendor storage API</text>
+
+        <!-- MTV → OCP arrow -->
+        <line x1="533" y1="155" x2="618" y2="155" stroke="#ee0000" stroke-width="2.5" marker-end="url(#arr2)"/>
+        <text x="575" y="147" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">migrated VM</text>
+
+        <!-- OCP box -->
+        <rect x="618" y="60" width="200" height="170" rx="9" fill="#081808" stroke="#3e8635" stroke-width="2"/>
+        <text x="718" y="83" text-anchor="middle" fill="#69db7c" font-size="10" font-weight="700" letter-spacing="1.5" font-family="sans-serif">OPENSHIFT VIRTUALIZATION</text>
+        <rect x="633" y="92"  width="170" height="30" rx="4" fill="#0a2a0a" stroke="#3e8635" stroke-opacity=".5"/>
+        <text x="718" y="111" text-anchor="middle" fill="#fff" font-size="12" font-weight="600" font-family="sans-serif">KubeVirt VMs</text>
+        <rect x="633" y="128" width="170" height="30" rx="4" fill="#0a2a0a" stroke="#3e8635" stroke-opacity=".5"/>
+        <text x="718" y="147" text-anchor="middle" fill="#fff" font-size="12" font-weight="600" font-family="sans-serif">OCP Storage (ODF)</text>
+        <rect x="633" y="164" width="80" height="54" rx="4" fill="#0a2a0a" stroke="#4fc3f7" stroke-width="1.5"/>
+        <text x="673" y="187" text-anchor="middle" fill="#4fc3f7" font-size="11" font-weight="700" font-family="sans-serif">CCLM</text>
+        <text x="673" y="202" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">live migrate</text>
+        <rect x="723" y="164" width="80" height="54" rx="4" fill="#0a2a0a" stroke="#a18fff" stroke-width="1.5"/>
+        <text x="763" y="187" text-anchor="middle" fill="#a18fff" font-size="11" font-weight="700" font-family="sans-serif">Plan UI</text>
+        <text x="763" y="202" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">pre-flight</text>
+
+        <!-- Console plugin -->
+        <rect x="618" y="243" width="200" height="52" rx="7" fill="#1a0a1a" stroke="#a18fff" stroke-width="1.5"/>
+        <text x="718" y="265" text-anchor="middle" fill="#a18fff" font-size="11" font-weight="700" font-family="sans-serif">MTV Console Plugin</text>
+        <text x="718" y="280" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">OCP web console · PatternFly 5</text>
+        <line x1="718" y1="243" x2="718" y2="230" stroke="#a18fff" stroke-width="1" stroke-dasharray="3,2"/>
+
+        <!-- Migration Planner side -->
+        <rect x="840" y="95" width="72" height="100" rx="6" fill="#08081a" stroke="#4fc3f7" stroke-width="1.5"/>
+        <text x="876" y="135" text-anchor="middle" fill="#4fc3f7" font-size="11" font-weight="700" font-family="sans-serif">Migration</text>
+        <text x="876" y="150" text-anchor="middle" fill="#4fc3f7" font-size="11" font-weight="700" font-family="sans-serif">Planner</text>
+        <text x="876" y="168" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">pre-flight</text>
+        <text x="876" y="180" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">analysis</text>
+        <line x1="840" y1="145" x2="818" y2="145" stroke="#4fc3f7" stroke-width="1.5" marker-end="url(#arr2)"/>
+      </svg>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val" style="color:#ef9b20">VMware</div><div class="stat-lbl">Primary Source · ESXi + vCenter</div></div>
+      <div class="stat"><div class="stat-val" style="color:#4fc3f7">Cold + Warm</div><div class="stat-lbl">Migration Modes</div></div>
+      <div class="stat"><div class="stat-val" style="color:var(--rh-orange)">XCOPY</div><div class="stat-lbl">Storage Offload (in development)</div></div>
+      <div class="stat"><div class="stat-val" style="color:#69db7c">CCLM</div><div class="stat-lbl">Cross-Cluster Live Migrate</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 4 — JIRA STATUS + TYPE ══ -->
+<div class="slide" id="s4">
+  <div class="slide-header">
+    <div><div class="label">Jira Project MTV · 5,500+ Tickets (full pagination)</div><h2>Issue Landscape — Status &amp; Type Distribution</h2></div>
+  </div>
+  <div class="slide-body">
+    <div class="card half" style="display:flex;flex-direction:column">
+      <div class="card-title">Status Distribution (estimated from comprehensive sampling)</div>
+      <div style="flex:1;position:relative;min-height:0">
+        <canvas id="statusChart"></canvas>
+      </div>
+      <div class="legend">
+        <div class="legend-item"><div class="legend-dot" style="background:#555"></div>Closed</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#888"></div>Verified</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4fc3f7"></div>New</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ee0000"></div>In Progress / ASSIGNED</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ec7a08"></div>MODIFIED</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#ff9800"></div>ON_QA / POST</div>
+        <div class="legend-item"><div class="legend-dot" style="background:#a18fff"></div>Release Pending / Planning</div>
+      </div>
+    </div>
+    <div class="card half" style="display:flex;flex-direction:column">
+      <div class="card-title">Issue Type Breakdown</div>
+      <div style="flex:1;position:relative;min-height:0">
+        <canvas id="typeChart"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 5 — COMPONENTS ══ -->
+<div class="slide" id="s5">
+  <div class="slide-header">
+    <div><div class="label">Jira Components</div><h2>Engineering Component Activity</h2></div>
+  </div>
+  <div class="slide-body">
+    <div class="card two-thirds" style="display:flex;flex-direction:column">
+      <div class="card-title">Active Issue Volume by Component (relative, recent 90 days)</div>
+      <div style="flex:1;position:relative;min-height:0">
+        <canvas id="componentChart"></canvas>
+      </div>
+    </div>
+    <div class="half" style="display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="flex:1">
+        <div class="card-title">Critical Open Areas</div>
+        <div class="step-list" style="gap:9px">
+          <div class="step">
+            <div class="step-num" style="background:#ec7a08">!</div>
+            <div class="step-txt">
+              <div class="title">Storage Offload</div>
+              <div class="desc">XCOPY for 6 storage vendors — Dell, HPE, Infinidat, Pure, IBM</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:#4fc3f7">!</div>
+            <div class="step-txt">
+              <div class="title">User Interface</div>
+              <div class="desc">5+ new epics May 14–15: PF5, accessibility, migration status</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:#69db7c">!</div>
+            <div class="step-txt">
+              <div class="title">Controller</div>
+              <div class="desc">XFS compat checks, HyperV iSCSI, EC2 enhancements</div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num" style="background:#a18fff">~</div>
+            <div class="step-txt">
+              <div class="title">Agentic SDLC / CI</div>
+              <div class="desc">mtv-agent live, AGENTS.md merged, CodeRabbit active</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Release Targets</div>
+        <div class="tags">
+          <span class="tag tag-green">2.11.x — current GA</span>
+          <span class="tag tag-orange">2.12.x — in dev</span>
+          <span class="tag tag-blue">Operator · Konflux</span>
+          <span class="tag tag-cyan">Scale&amp;Perf-QE</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 6 — ACTIVE WORKSTREAMS ══ -->
+<div class="slide" id="s6">
+  <div class="slide-header">
+    <div><div class="label">Active Work · May 2026</div><h2>Current Engineering Workstreams</h2></div>
+  </div>
+  <div class="slide-body" style="flex-direction:column;padding-bottom:68px;gap:10px">
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;flex:1;overflow:hidden">
+      <div class="card">
+        <div class="card-title">Storage Offload / XCOPY</div>
+        <div class="tags" style="margin-bottom:8px">
+          <span class="tag tag-orange">Roy Golan</span>
+          <span class="tag tag-orange">Amit Weinstock</span>
+          <span class="tag tag-orange">Boris Odnopozov</span>
+        </div>
+        <div style="font-size:11px;color:var(--rh-muted);line-height:1.6;margin-bottom:8px">
+          Vendor storage API path — eliminates host-side copy for large VMware estates.
+        </div>
+        <div class="prog-row">
+          <div class="prog-lbl">Dell PowerStore/Flex</div>
+          <div class="prog-track"><div class="prog-fill" style="width:85%;background:#ec7a08"></div></div>
+          <div class="prog-pct">85%</div>
+        </div>
+        <div class="prog-row">
+          <div class="prog-lbl">HPE Primera/3PAR</div>
+          <div class="prog-track"><div class="prog-fill" style="width:70%;background:#ec7a08"></div></div>
+          <div class="prog-pct">70%</div>
+        </div>
+        <div class="prog-row">
+          <div class="prog-lbl">Pure / Infinidat / IBM</div>
+          <div class="prog-track"><div class="prog-fill" style="width:50%;background:#ec7a08"></div></div>
+          <div class="prog-pct">50%</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">UI Modernization (PatternFly 5)</div>
+        <div class="tags" style="margin-bottom:8px">
+          <span class="tag tag-blue">Ron Lavi</span>
+          <span class="tag tag-blue">Aviv Turgeman</span>
+        </div>
+        <div style="font-size:11px;color:var(--rh-muted);line-height:1.6;margin-bottom:8px">
+          5+ new epics opened May 14–15, 2026 — full PF5 migration, a11y, new wizard flows.
+        </div>
+        <div class="tags">
+          <span class="tag tag-red">MTV-5494 Migration Status</span>
+          <span class="tag tag-red">MTV-5493 PF5 Migration</span>
+          <span class="tag tag-red">MTV-5492 Plan Wizard</span>
+          <span class="tag tag-red">MTV-5500 Accessibility</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Deep Inspection / XFS Compat</div>
+        <div class="tags" style="margin-bottom:8px">
+          <span class="tag tag-green">Martin Necas</span>
+          <span class="tag tag-green">Elad Hazan</span>
+        </div>
+        <div style="font-size:11px;color:var(--rh-muted);line-height:1.6;margin-bottom:8px">
+          xfsCompatibility flag added to VM pre-migration inspection. Prevents failures on older RHCOS nodes.
+        </div>
+        <div class="tags">
+          <span class="tag tag-green">xfsCompatibility</span>
+          <span class="tag tag-green">HyperV iSCSI</span>
+          <span class="tag tag-green">Windows NIC fix</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Cross-Cluster Live Migration (CCLM)</div>
+        <div class="tags" style="margin-bottom:8px">
+          <span class="tag tag-cyan">Sam Lucidi</span>
+          <span class="tag tag-cyan">Genadi Chereshnya</span>
+        </div>
+        <div style="font-size:11px;color:var(--rh-muted);line-height:1.6;margin-bottom:8px">
+          Live VMs between OCP clusters — zero-downtime cluster upgrades and workload rebalancing.
+        </div>
+        <div class="prog-row">
+          <div class="prog-lbl">Controller</div>
+          <div class="prog-track"><div class="prog-fill" style="width:60%;background:var(--rh-cyan)"></div></div>
+          <div class="prog-pct">60%</div>
+        </div>
+        <div class="prog-row">
+          <div class="prog-lbl">UI</div>
+          <div class="prog-track"><div class="prog-fill" style="width:35%;background:var(--rh-cyan)"></div></div>
+          <div class="prog-pct">35%</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Agentic SDLC Infrastructure</div>
+        <div class="tags" style="margin-bottom:8px">
+          <span class="tag tag-purple">Kyl Bempah</span>
+        </div>
+        <div style="font-size:11px;color:var(--rh-muted);line-height:1.6;margin-bottom:8px">
+          AGENTS.md ✓ (MTV-5111) · CodeRabbit ✓ (MTV-5112) · mtv-agent live · oma-service-mcp live · context registry spike in-progress (MTV-5239).
+        </div>
+        <div class="tags">
+          <span class="tag tag-purple">mtv-agent ✓</span>
+          <span class="tag tag-purple">AGENTS.md ✓</span>
+          <span class="tag tag-purple">CodeRabbit ✓</span>
+          <span class="tag tag-purple">context-registry WIP</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">EC2 Provider + Windows Networking</div>
+        <div class="tags" style="margin-bottom:8px">
+          <span class="tag tag-orange">Yaacov Zamir</span>
+          <span class="tag tag-orange">Elad Hazan</span>
+        </div>
+        <div style="font-size:11px;color:var(--rh-muted);line-height:1.6;margin-bottom:8px">
+          AWS EC2 as migration source. Windows static IP bug (MTV-5522 — multiple IPv4 on NIC, network_config_util.sh).
+        </div>
+        <div class="tags">
+          <span class="tag tag-red">MTV-5522 · New · Bug</span>
+          <span class="tag tag-orange">EC2 provider</span>
+          <span class="tag tag-orange">HyperV iSCSI</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 7 — ENGINEERING WORKFLOW ══ -->
+<div class="slide" id="s7">
+  <div class="slide-header">
+    <div><div class="label">Engineering Process</div><h2>Problem to Production — Where Time Is Lost</h2></div>
+  </div>
+  <div class="slide-body" style="flex-direction:column;gap:10px;padding-bottom:68px">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center;min-height:0">
+      <svg width="100%" height="100%" viewBox="0 0 900 295" style="max-height:270px">
+        <defs>
+          <marker id="parr" markerWidth="8" markerHeight="8" refX="6" refY="3" orient="auto">
+            <path d="M0,0 L0,6 L8,3 z" fill="#ee0000"/>
+          </marker>
+        </defs>
+
+        <!-- Phase boxes -->
+        <rect x="2"   y="10" width="162" height="90" rx="7" fill="#1e1e1e" stroke="#ee0000" stroke-width="1.5"/>
+        <text x="83"  y="30"  text-anchor="middle" fill="#ee0000" font-size="9" font-weight="700" letter-spacing="1.5" font-family="sans-serif">PHASE 1</text>
+        <text x="83"  y="47"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">Problem Capture</text>
+        <text x="83"  y="62"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">&amp; Triage</text>
+        <text x="83"  y="78"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">Jira · New status</text>
+        <text x="83"  y="92"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">manual assignment</text>
+
+        <line x1="164" y1="55" x2="182" y2="55" stroke="#ee0000" stroke-width="2" marker-end="url(#parr)"/>
+
+        <rect x="184" y="10" width="162" height="90" rx="7" fill="#1e1e1e" stroke="#4fc3f7" stroke-width="1.5"/>
+        <text x="265" y="30"  text-anchor="middle" fill="#4fc3f7" font-size="9" font-weight="700" letter-spacing="1.5" font-family="sans-serif">PHASE 2</text>
+        <text x="265" y="47"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">Planning &amp;</text>
+        <text x="265" y="62"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">Decomposition</text>
+        <text x="265" y="78"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">Epic → 4 Stories</text>
+        <text x="265" y="92"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">sprint planning</text>
+
+        <line x1="346" y1="55" x2="364" y2="55" stroke="#ee0000" stroke-width="2" marker-end="url(#parr)"/>
+
+        <rect x="366" y="10" width="162" height="90" rx="7" fill="#1e1e1e" stroke="#69db7c" stroke-width="1.5"/>
+        <text x="447" y="30"  text-anchor="middle" fill="#69db7c" font-size="9" font-weight="700" letter-spacing="1.5" font-family="sans-serif">PHASE 3</text>
+        <text x="447" y="47"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">Development</text>
+        <text x="447" y="62"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">&amp; Review</text>
+        <text x="447" y="78"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">branch · PR · CodeRabbit</text>
+        <text x="447" y="92"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">human review · merge</text>
+
+        <line x1="528" y1="55" x2="546" y2="55" stroke="#ee0000" stroke-width="2" marker-end="url(#parr)"/>
+
+        <rect x="548" y="10" width="162" height="90" rx="7" fill="#1e1e1e" stroke="#ec7a08" stroke-width="1.5"/>
+        <text x="629" y="30"  text-anchor="middle" fill="#ec7a08" font-size="9" font-weight="700" letter-spacing="1.5" font-family="sans-serif">PHASE 4</text>
+        <text x="629" y="47"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">QE &amp; Validation</text>
+        <text x="629" y="62"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif"></text>
+        <text x="629" y="72"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">ON_QA · POST · Verified</text>
+        <text x="629" y="86"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">test env setup · manual tests</text>
+
+        <line x1="710" y1="55" x2="728" y2="55" stroke="#ee0000" stroke-width="2" marker-end="url(#parr)"/>
+
+        <rect x="730" y="10" width="166" height="90" rx="7" fill="#1e1e1e" stroke="#a18fff" stroke-width="1.5"/>
+        <text x="813" y="30"  text-anchor="middle" fill="#a18fff" font-size="9" font-weight="700" letter-spacing="1.5" font-family="sans-serif">PHASE 5</text>
+        <text x="813" y="47"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">Release</text>
+        <text x="813" y="62"  text-anchor="middle" fill="#fff" font-size="12" font-weight="700" font-family="sans-serif">Engineering</text>
+        <text x="813" y="78"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">8-step Z-release</text>
+        <text x="813" y="92"  text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">Konflux · Errata</text>
+
+        <!-- Bottleneck connectors -->
+        <line x1="83"  y1="100" x2="83"  y2="118" stroke="#555" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="265" y1="100" x2="265" y2="118" stroke="#555" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="447" y1="100" x2="447" y2="118" stroke="#555" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="629" y1="100" x2="629" y2="118" stroke="#555" stroke-width="1" stroke-dasharray="3,2"/>
+        <line x1="813" y1="100" x2="813" y2="118" stroke="#555" stroke-width="1" stroke-dasharray="3,2"/>
+
+        <!-- Bottleneck labels -->
+        <text x="83"  y="130" text-anchor="middle" fill="#ec7a08" font-size="11" font-weight="700" font-family="sans-serif">⚠ Bottleneck</text>
+        <text x="265" y="130" text-anchor="middle" fill="#ec7a08" font-size="11" font-weight="700" font-family="sans-serif">⚠ Bottleneck</text>
+        <text x="447" y="130" text-anchor="middle" fill="#ec7a08" font-size="11" font-weight="700" font-family="sans-serif">⚠ Bottleneck</text>
+        <text x="629" y="130" text-anchor="middle" fill="#ec7a08" font-size="11" font-weight="700" font-family="sans-serif">⚠ Bottleneck</text>
+        <text x="813" y="130" text-anchor="middle" fill="#ec7a08" font-size="11" font-weight="700" font-family="sans-serif">⚠ Bottleneck</text>
+
+        <!-- Bottleneck descriptions -->
+        <text x="83"  y="148" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">Queue unmonitored</text>
+        <text x="83"  y="162" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">No auto-classification</text>
+        <text x="83"  y="176" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">Duplicates slip through</text>
+
+        <text x="265" y="148" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">Manual Epic → 4 Stories</text>
+        <text x="265" y="162" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">every single feature</text>
+        <text x="265" y="176" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">Sprint planning ad-hoc</text>
+
+        <text x="447" y="148" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">PR descriptions</text>
+        <text x="447" y="162" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">hand-written from scratch</text>
+        <text x="447" y="176" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">Cross-repo link loss</text>
+
+        <text x="629" y="148" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">Tests authored from scratch</text>
+        <text x="629" y="162" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">per feature, per workstream</text>
+        <text x="629" y="176" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">Complex env setup hidden cost</text>
+
+        <text x="813" y="148" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">8 steps fully manual</text>
+        <text x="813" y="162" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">Steps I–IV = scripting</text>
+        <text x="813" y="176" text-anchor="middle" fill="#aaa" font-size="10" font-family="sans-serif">nobody has scripted yet</text>
+
+        <!-- Fix row header -->
+        <text x="450" y="204" text-anchor="middle" fill="#444" font-size="9" font-weight="700" letter-spacing="2" font-family="sans-serif">OPTIMIZATION TARGET PER PHASE</text>
+
+        <!-- Fix pills -->
+        <rect x="2"   y="212" width="162" height="74" rx="5" fill="#1a1208" stroke="#f4c430" stroke-width="1"/>
+        <text x="83"  y="230" text-anchor="middle" fill="#f4c430" font-size="10" font-weight="700" font-family="sans-serif">🤖 AI Triage Agent</text>
+        <text x="83"  y="245" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">mtv-agent + Jira API</text>
+        <text x="83"  y="258" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">auto-classify · auto-assign</text>
+        <text x="83"  y="271" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">duplicate detection</text>
+        <text x="83"  y="283" text-anchor="middle" fill="#f4c430" font-size="9" font-weight="600" font-family="sans-serif">AI Required</text>
+
+        <rect x="184" y="212" width="162" height="74" rx="5" fill="#1a1208" stroke="#f4c430" stroke-width="1"/>
+        <text x="265" y="230" text-anchor="middle" fill="#f4c430" font-size="10" font-weight="700" font-family="sans-serif">🤖 Epic → Story Agent</text>
+        <text x="265" y="245" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">read Epic description</text>
+        <text x="265" y="258" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">generate 4 child stories</text>
+        <text x="265" y="271" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">with correct templates</text>
+        <text x="265" y="283" text-anchor="middle" fill="#f4c430" font-size="9" font-weight="600" font-family="sans-serif">AI Required</text>
+
+        <rect x="366" y="212" width="162" height="74" rx="5" fill="#1a1208" stroke="#f4c430" stroke-width="1"/>
+        <text x="447" y="230" text-anchor="middle" fill="#f4c430" font-size="10" font-weight="700" font-family="sans-serif">🤖 PR Description AI</text>
+        <text x="447" y="245" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">diff + Jira ticket → draft</text>
+        <text x="447" y="258" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">Jira↔GitHub auto-link</text>
+        <text x="447" y="271" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">build status → Jira comment</text>
+        <text x="447" y="283" text-anchor="middle" fill="#f4c430" font-size="9" font-weight="600" font-family="sans-serif">AI + Automation</text>
+
+        <rect x="548" y="212" width="162" height="74" rx="5" fill="#1a1208" stroke="#f4c430" stroke-width="1"/>
+        <text x="629" y="230" text-anchor="middle" fill="#f4c430" font-size="10" font-weight="700" font-family="sans-serif">🤖 Test Scaffolding AI</text>
+        <text x="629" y="245" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">[QE] Story + changed files</text>
+        <text x="629" y="258" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">→ test skeleton generated</text>
+        <text x="629" y="271" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">QE fills assertions only</text>
+        <text x="629" y="283" text-anchor="middle" fill="#f4c430" font-size="9" font-weight="600" font-family="sans-serif">AI Required</text>
+
+        <rect x="730" y="212" width="166" height="74" rx="5" fill="#081a08" stroke="#69db7c" stroke-width="1"/>
+        <text x="813" y="230" text-anchor="middle" fill="#69db7c" font-size="10" font-weight="700" font-family="sans-serif">⚙️ RE Steps I–IV Script</text>
+        <text x="813" y="245" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">version bump · branch · PR</text>
+        <text x="813" y="258" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">Konflux pipeline trigger</text>
+        <text x="813" y="271" text-anchor="middle" fill="#888" font-size="9" font-family="sans-serif">4–6 hrs/release saved</text>
+        <text x="813" y="283" text-anchor="middle" fill="#69db7c" font-size="9" font-weight="600" font-family="sans-serif">Pure Automation — No AI Needed</text>
+      </svg>
+    </div>
+    <div class="stat-row">
+      <div class="stat"><div class="stat-val" style="color:#69db7c">8+</div><div class="stat-lbl">Tickets/day (observed)</div></div>
+      <div class="stat"><div class="stat-val" style="color:#4fc3f7">~200</div><div class="stat-lbl">Tickets/month (est.)</div></div>
+      <div class="stat"><div class="stat-val" style="color:#ec7a08">5</div><div class="stat-lbl">Bottleneck phases identified</div></div>
+      <div class="stat"><div class="stat-val" style="color:#f4c430">4</div><div class="stat-lbl">Phases where AI helps</div></div>
+      <div class="stat"><div class="stat-val" style="color:#a18fff">1</div><div class="stat-lbl">Phase needing only scripting</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 8 — CONTRIBUTORS ══ -->
+<div class="slide" id="s8">
+  <div class="slide-header">
+    <div><div class="label">Team</div><h2>Contributors &amp; Workstream Ownership</h2></div>
+  </div>
+  <div class="slide-body" style="flex-direction:column;gap:12px;padding-bottom:68px">
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;flex:1;max-height:260px;overflow:hidden">
+      <div class="person"><div class="person-name">Ron Lavi</div><div class="person-role">Senior Engineer</div><div class="person-focus">UI Lead · PF5 Modernization</div></div>
+      <div class="person"><div class="person-name">Genadi Chereshnya</div><div class="person-role">Principal Engineer</div><div class="person-focus">Controller · Release Engineering</div></div>
+      <div class="person"><div class="person-name">Aviv Turgeman</div><div class="person-role">Engineer</div><div class="person-focus">UI · Console Plugin</div></div>
+      <div class="person"><div class="person-name">Stefan Olenocin</div><div class="person-role">Engineer</div><div class="person-focus">CI/DevOps · Konflux</div></div>
+      <div class="person"><div class="person-name">Martin Necas</div><div class="person-role">Senior Engineer</div><div class="person-focus">Controller · HyperV · XFS</div></div>
+      <div class="person"><div class="person-name">Yaacov Zamir</div><div class="person-role">Principal Engineer</div><div class="person-focus">Controller · EC2 Provider</div></div>
+      <div class="person"><div class="person-name">Elad Hazan</div><div class="person-role">Engineer</div><div class="person-focus">Controller · Windows VMs</div></div>
+      <div class="person"><div class="person-name">Roy Golan</div><div class="person-role">Senior Engineer</div><div class="person-focus">Storage Offload / XCOPY</div></div>
+      <div class="person"><div class="person-name">Amit Weinstock</div><div class="person-role">Engineer</div><div class="person-focus">Storage Offload · Dell/HPE</div></div>
+      <div class="person"><div class="person-name">Boris Odnopozov</div><div class="person-role">Engineer</div><div class="person-focus">Storage Offload · Pure/IBM</div></div>
+      <div class="person"><div class="person-name">Andy Arnold</div><div class="person-role">Tech Writer</div><div class="person-focus">Documentation</div></div>
+      <div class="person"><div class="person-name">Kyl Bempah</div><div class="person-role">Engineer</div><div class="person-focus">CI · Agentic SDLC</div></div>
+      <div class="person"><div class="person-name">Pedro Abreu</div><div class="person-role">QE Engineer</div><div class="person-focus">Quality Engineering</div></div>
+      <div class="person"><div class="person-name">Polina Rabinovich</div><div class="person-role">QE Engineer</div><div class="person-focus">QE · Storage Validation</div></div>
+      <div class="person"><div class="person-name">Tzahi Ashkenazi</div><div class="person-role">QE Engineer</div><div class="person-focus">Scale &amp; Performance QE</div></div>
+      <div class="person"><div class="person-name">Sam Lucidi</div><div class="person-role">Engineer</div><div class="person-focus">CCLM · Live Migration</div></div>
+    </div>
+    <div class="card" style="height:140px">
+      <div class="card-title">Workstream Distribution by Team Headcount</div>
+      <canvas id="contribChart"></canvas>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 9 — GITHUB ══ -->
+<div class="slide" id="s9">
+  <div class="slide-header">
+    <div><div class="label">GitHub · kubev2v Organization</div><h2>Repository Activity &amp; Health</h2></div>
+  </div>
+  <div class="slide-body" style="gap:16px">
+    <div class="half" style="display:flex;flex-direction:column;gap:10px">
+      <div class="stat-row">
+        <div class="stat"><div class="stat-val" style="color:#69db7c">4,200+</div><div class="stat-lbl">Forklift Commits</div></div>
+        <div class="stat"><div class="stat-val" style="color:#4fc3f7">6,379+</div><div class="stat-lbl">All-time PRs</div></div>
+      </div>
+      <div class="stat-row">
+        <div class="stat"><div class="stat-val" style="color:#f4c430">177 ⭐</div><div class="stat-lbl">GitHub Stars</div></div>
+        <div class="stat"><div class="stat-val" style="color:var(--rh-orange)">43</div><div class="stat-lbl">Org Repos</div></div>
+      </div>
+      <div class="card" style="flex:1">
+        <div class="card-title">Repository Groups</div>
+        <div class="swimlane">
+          <div class="lane">
+            <div class="lane-label">Forklift Core</div>
+            <div style="flex:1">
+              <div class="lane-bar" style="width:90%;background:linear-gradient(90deg,#183018,#3e8635)">
+                forklift · forklift-operator · forklift-console-plugin
+              </div>
+            </div>
+          </div>
+          <div class="lane">
+            <div class="lane-label">Migration Planner</div>
+            <div style="flex:1">
+              <div class="lane-bar" style="width:58%;background:linear-gradient(90deg,#081828,#0066cc)">
+                migration-planner · -agent · -api · -ui
+              </div>
+            </div>
+          </div>
+          <div class="lane">
+            <div class="lane-label">Agentic Layer</div>
+            <div style="flex:1">
+              <div class="lane-bar" style="width:50%;background:linear-gradient(90deg,#180828,#6a28c8)">
+                mtv-agent · mtv-skills · oma-service-mcp · oma-lightspeed
+              </div>
+            </div>
+          </div>
+          <div class="lane">
+            <div class="lane-label">Support</div>
+            <div style="flex:1">
+              <div class="lane-bar" style="width:38%;background:linear-gradient(90deg,#1a1a1a,#555)">
+                must-gather · documentation · virt-v2v-wrapper
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="half" style="display:flex;flex-direction:column;gap:10px">
+      <div class="card" style="flex:1">
+        <div class="card-title">PR Age Distribution (Forklift — open PRs)</div>
+        <div style="position:relative;height:160px">
+          <canvas id="prAgeChart"></canvas>
+        </div>
+      </div>
+      <div class="card" style="flex:1">
+        <div class="card-title">Recent Repo Additions (2025–2026)</div>
+        <div class="timeline">
+          <div class="tl-item"><div class="tl-date">Q1 2025</div><div class="tl-text">migration-planner-agent · mtv-skills created</div></div>
+          <div class="tl-item"><div class="tl-date">Q3 2025</div><div class="tl-text">oma-service-mcp · oma-lightspeed live</div></div>
+          <div class="tl-item"><div class="tl-date">Q4 2025</div><div class="tl-text">mtv-agent repository created</div></div>
+          <div class="tl-item"><div class="tl-date">Q1 2026</div><div class="tl-text">AGENTS.md merged · CodeRabbit active across all PRs</div></div>
+          <div class="tl-item"><div class="tl-date">May 2026</div><div class="tl-text">Context registry spike underway (MTV-5239)</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 10 — AGENTIC SDLC ══ -->
+<div class="slide" id="s10">
+  <div class="slide-header">
+    <div><div class="label">Agentic SDLC — Target State</div><h2>The Agentic Layer Around Forklift Core</h2></div>
+  </div>
+  <div class="slide-body" style="gap:0;padding-bottom:68px">
+    <div style="flex:1;display:flex;align-items:center;justify-content:center">
+      <svg width="100%" viewBox="0 0 420 360" style="max-height:320px">
+        <circle cx="210" cy="180" r="145" fill="none" stroke="#2e2e2e" stroke-width="1" stroke-dasharray="6,4"/>
+        <circle cx="210" cy="180" r="95" fill="none" stroke="#2e2e2e" stroke-width="1" stroke-dasharray="4,4"/>
+        <circle cx="210" cy="180" r="50" fill="none" stroke="#ee000044" stroke-width="1"/>
+        <!-- Center -->
+        <circle cx="210" cy="180" r="40" fill="#180808" stroke="#ee0000" stroke-width="2"/>
+        <text x="210" y="177" text-anchor="middle" fill="#fff" font-size="13" font-weight="800" font-family="sans-serif">Forklift</text>
+        <text x="210" y="191" text-anchor="middle" fill="#888" font-size="10" font-family="sans-serif">core engine</text>
+        <!-- Inner services -->
+        <circle cx="210" cy="83"  r="22" fill="#1e1e1e" stroke="#ee0000" stroke-width="1.5"/>
+        <text x="210" y="80"  text-anchor="middle" fill="#fff" font-size="9" font-weight="700" font-family="sans-serif">MTV UI</text>
+        <text x="210" y="92"  text-anchor="middle" fill="#888" font-size="8" font-family="sans-serif">Plugin</text>
+        <circle cx="302" cy="143" r="22" fill="#1e1e1e" stroke="#ec7a08" stroke-width="1.5"/>
+        <text x="302" y="140" text-anchor="middle" fill="#ec7a08" font-size="9" font-weight="700" font-family="sans-serif">Storage</text>
+        <text x="302" y="152" text-anchor="middle" fill="#888" font-size="8" font-family="sans-serif">Offload</text>
+        <circle cx="302" cy="220" r="22" fill="#1e1e1e" stroke="#4fc3f7" stroke-width="1.5"/>
+        <text x="302" y="217" text-anchor="middle" fill="#4fc3f7" font-size="9" font-weight="700" font-family="sans-serif">CCLM</text>
+        <text x="302" y="229" text-anchor="middle" fill="#888" font-size="8" font-family="sans-serif">live migr.</text>
+        <circle cx="210" cy="278" r="22" fill="#1e1e1e" stroke="#0066cc" stroke-width="1.5"/>
+        <text x="210" y="275" text-anchor="middle" fill="#4fc3f7" font-size="9" font-weight="700" font-family="sans-serif">Mig.</text>
+        <text x="210" y="287" text-anchor="middle" fill="#888" font-size="8" font-family="sans-serif">Planner</text>
+        <circle cx="117" cy="220" r="22" fill="#1e1e1e" stroke="#69db7c" stroke-width="1.5"/>
+        <text x="117" y="217" text-anchor="middle" fill="#69db7c" font-size="9" font-weight="700" font-family="sans-serif">virt-v2v</text>
+        <text x="117" y="229" text-anchor="middle" fill="#888" font-size="8" font-family="sans-serif">wrapper</text>
+        <circle cx="117" cy="143" r="22" fill="#1e1e1e" stroke="#69db7c" stroke-width="1.5"/>
+        <text x="117" y="140" text-anchor="middle" fill="#69db7c" font-size="9" font-weight="700" font-family="sans-serif">must</text>
+        <text x="117" y="152" text-anchor="middle" fill="#888" font-size="8" font-family="sans-serif">gather</text>
+        <!-- Outer agentic -->
+        <circle cx="210" cy="35"  r="26" fill="#180818" stroke="#a18fff" stroke-width="2"/>
+        <text x="210" y="32"  text-anchor="middle" fill="#a18fff" font-size="10" font-weight="700" font-family="sans-serif">mtv</text>
+        <text x="210" y="45"  text-anchor="middle" fill="#a18fff" font-size="10" font-weight="700" font-family="sans-serif">-agent</text>
+        <circle cx="362" cy="113" r="26" fill="#180818" stroke="#a18fff" stroke-width="2"/>
+        <text x="362" y="110" text-anchor="middle" fill="#a18fff" font-size="10" font-weight="700" font-family="sans-serif">Code</text>
+        <text x="362" y="123" text-anchor="middle" fill="#a18fff" font-size="10" font-weight="700" font-family="sans-serif">Rabbit</text>
+        <circle cx="362" cy="250" r="26" fill="#180818" stroke="#a18fff" stroke-width="2"/>
+        <text x="362" y="247" text-anchor="middle" fill="#a18fff" font-size="10" font-weight="700" font-family="sans-serif">oma</text>
+        <text x="362" y="260" text-anchor="middle" fill="#a18fff" font-size="10" font-weight="700" font-family="sans-serif">-svc-mcp</text>
+        <circle cx="210" cy="325" r="26" fill="#180818" stroke="#a18fff" stroke-width="2"/>
+        <text x="210" y="322" text-anchor="middle" fill="#a18fff" font-size="10" font-weight="700" font-family="sans-serif">oma</text>
+        <text x="210" y="335" text-anchor="middle" fill="#a18fff" font-size="10" font-weight="700" font-family="sans-serif">lightspeed</text>
+        <circle cx="58"  cy="250" r="26" fill="#180818" stroke="#a18fff" stroke-width="2"/>
+        <text x="58"  y="247" text-anchor="middle" fill="#a18fff" font-size="10" font-weight="700" font-family="sans-serif">mtv</text>
+        <text x="58"  y="260" text-anchor="middle" fill="#a18fff" font-size="10" font-weight="700" font-family="sans-serif">-skills</text>
+        <circle cx="58"  cy="113" r="26" fill="#180818" stroke="#4fc3f7" stroke-width="2"/>
+        <text x="58"  y="110" text-anchor="middle" fill="#4fc3f7" font-size="10" font-weight="700" font-family="sans-serif">Konflux</text>
+        <text x="58"  y="123" text-anchor="middle" fill="#4fc3f7" font-size="10" font-weight="700" font-family="sans-serif">CI/CD</text>
+        <!-- Legend -->
+        <rect x="0" y="0" width="100" height="10" fill="none"/>
+        <circle cx="8"  cy="354" r="5" fill="none" stroke="#ee0000" stroke-width="1.5"/>
+        <text x="17" y="358" fill="#666" font-size="9" font-family="sans-serif">Core</text>
+        <circle cx="55" cy="354" r="5" fill="none" stroke="#a18fff" stroke-width="1.5"/>
+        <text x="64" y="358" fill="#666" font-size="9" font-family="sans-serif">Agentic</text>
+        <circle cx="112" cy="354" r="5" fill="none" stroke="#4fc3f7" stroke-width="1.5"/>
+        <text x="121" y="358" fill="#666" font-size="9" font-family="sans-serif">Infra</text>
+      </svg>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 11 — AI VS AUTOMATION ══ -->
+<div class="slide" id="s11">
+  <div class="slide-header">
+    <div><div class="label">Strategy</div><h2>AI vs. Pure Automation — Knowing the Difference</h2></div>
+  </div>
+  <div class="slide-body" style="flex-direction:column;padding-bottom:68px;gap:12px">
+
+    <!-- Top: two-column split -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+      <!-- AI column -->
+      <div class="card">
+        <div class="card-title" style="color:#f4c430">🤖 AI Required — Needs an LLM</div>
+        <div style="font-size:11px;color:var(--rh-muted);margin-bottom:10px;line-height:1.5">
+          These problems involve <strong style="color:#fff">understanding intent</strong> from unstructured text, or generating content that varies by context.
+          Scripting cannot substitute. Higher investment — but higher ceiling.
+        </div>
+        <div class="step-list" style="gap:7px">
+          <div class="step"><div class="step-num" style="background:#7b5800;font-size:14px">1</div>
+            <div class="step-txt"><div class="title">Jira Triage Agent</div><div class="desc">Reads ticket description → infers component, owner, priority from natural language</div></div></div>
+          <div class="step"><div class="step-num" style="background:#7b5800;font-size:14px">2</div>
+            <div class="step-txt"><div class="title">Epic → Story Decomposition</div><div class="desc">Reads Epic intent → generates 4 correctly scoped child stories per template</div></div></div>
+          <div class="step"><div class="step-num" style="background:#7b5800;font-size:14px">3</div>
+            <div class="step-txt"><div class="title">PR Description Drafting</div><div class="desc">Understands code diff + Jira ticket → writes reviewer-ready description</div></div></div>
+          <div class="step"><div class="step-num" style="background:#7b5800;font-size:14px">4</div>
+            <div class="step-txt"><div class="title">QE Test Scaffolding</div><div class="desc">Reads [QE] story + changed files → generates test skeleton QE fills in</div></div></div>
+          <div class="step"><div class="step-num" style="background:#7b5800;font-size:14px">5</div>
+            <div class="step-txt"><div class="title">Duplicate Bug Detection</div><div class="desc">Semantic similarity — catches near-duplicates that exact-match misses</div></div></div>
+        </div>
+      </div>
+
+      <!-- Automation column -->
+      <div class="card">
+        <div class="card-title" style="color:#69db7c">⚙️ Pure Automation — Just Needs a Script</div>
+        <div style="font-size:11px;color:var(--rh-muted);margin-bottom:10px;line-height:1.5">
+          These problems are <strong style="color:#fff">fully deterministic</strong> — same input always produces same correct output.
+          No LLM needed. Lower risk, faster to ship, should be done first.
+        </div>
+        <div class="step-list" style="gap:7px">
+          <div class="step"><div class="step-num" style="background:#1a4a1a;font-size:14px">1</div>
+            <div class="step-txt"><div class="title">Release Steps I–IV</div><div class="desc">Version bump strings in config files + open PRs + wait for CI green. Pure shell + git.</div></div></div>
+          <div class="step"><div class="step-num" style="background:#1a4a1a;font-size:14px">2</div>
+            <div class="step-txt"><div class="title">Build Status → Jira</div><div class="desc">Konflux webhook fires → comment on related Jira ticket. One API call.</div></div></div>
+          <div class="step"><div class="step-num" style="background:#1a4a1a;font-size:14px">3</div>
+            <div class="step-txt"><div class="title">Jira ↔ GitHub Cross-Linking</div><div class="desc">PR opens with MTV-XXXX in description → auto-attach link to ticket. Bidirectional.</div></div></div>
+          <div class="step"><div class="step-num" style="background:#1a4a1a;font-size:14px">4</div>
+            <div class="step-txt"><div class="title">Engineering Dashboard</div><div class="desc">Poll Jira + GitHub APIs → display workstream health, PR aging, blockers. No model.</div></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Priority table -->
+    <div class="card" style="overflow:auto">
+      <div class="card-title">Prioritized Initiative Roadmap — Effort vs. Impact</div>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead>
+          <tr style="border-bottom:1px solid var(--rh-border)">
+            <th style="text-align:left;padding:5px 10px;color:var(--rh-muted);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px">Priority</th>
+            <th style="text-align:left;padding:5px 10px;color:var(--rh-muted);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px">Initiative</th>
+            <th style="text-align:left;padding:5px 10px;color:var(--rh-muted);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px">Type</th>
+            <th style="text-align:left;padding:5px 10px;color:var(--rh-muted);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px">Effort</th>
+            <th style="text-align:left;padding:5px 10px;color:var(--rh-muted);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px">Impact</th>
+            <th style="text-align:left;padding:5px 10px;color:var(--rh-muted);font-weight:700;font-size:10px;text-transform:uppercase;letter-spacing:1px">Notes</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr style="border-bottom:1px solid #222">
+            <td style="padding:6px 10px;color:#fff;font-weight:700">1</td>
+            <td style="padding:6px 10px;color:#fff">RE Steps I–IV Automation</td>
+            <td style="padding:6px 10px"><span class="tag tag-green" style="font-size:10px">Automation</span></td>
+            <td style="padding:6px 10px;color:#69db7c">Low</td>
+            <td style="padding:6px 10px;color:#69db7c">High</td>
+            <td style="padding:6px 10px;color:var(--rh-muted)">4–6 hrs/release saved, zero AI risk</td>
+          </tr>
+          <tr style="border-bottom:1px solid #222">
+            <td style="padding:6px 10px;color:#fff;font-weight:700">2</td>
+            <td style="padding:6px 10px;color:#fff">AI Triage Agent</td>
+            <td style="padding:6px 10px"><span class="tag tag-orange" style="font-size:10px">AI</span></td>
+            <td style="padding:6px 10px;color:#ec7a08">Medium</td>
+            <td style="padding:6px 10px;color:#69db7c">High</td>
+            <td style="padding:6px 10px;color:var(--rh-muted)">Runs on every ticket — compounds at 200/month velocity</td>
+          </tr>
+          <tr style="border-bottom:1px solid #222">
+            <td style="padding:6px 10px;color:#fff;font-weight:700">3</td>
+            <td style="padding:6px 10px;color:#fff">Build Status → Jira Webhook</td>
+            <td style="padding:6px 10px"><span class="tag tag-green" style="font-size:10px">Automation</span></td>
+            <td style="padding:6px 10px;color:#69db7c">Low</td>
+            <td style="padding:6px 10px;color:#ec7a08">Medium</td>
+            <td style="padding:6px 10px;color:var(--rh-muted)">One webhook call; eliminates manual status checks</td>
+          </tr>
+          <tr style="border-bottom:1px solid #222">
+            <td style="padding:6px 10px;color:#fff;font-weight:700">4</td>
+            <td style="padding:6px 10px;color:#fff">PR Description Drafting</td>
+            <td style="padding:6px 10px"><span class="tag tag-orange" style="font-size:10px">AI</span></td>
+            <td style="padding:6px 10px;color:#69db7c">Low</td>
+            <td style="padding:6px 10px;color:#ec7a08">Medium</td>
+            <td style="padding:6px 10px;color:var(--rh-muted)">Extends CodeRabbit already live; AGENTS.md provides context</td>
+          </tr>
+          <tr style="border-bottom:1px solid #222">
+            <td style="padding:6px 10px;color:#fff;font-weight:700">5</td>
+            <td style="padding:6px 10px;color:#fff">Epic → Story Decomposition</td>
+            <td style="padding:6px 10px"><span class="tag tag-orange" style="font-size:10px">AI</span></td>
+            <td style="padding:6px 10px;color:#ec7a08">Medium</td>
+            <td style="padding:6px 10px;color:#ec7a08">Medium</td>
+            <td style="padding:6px 10px;color:var(--rh-muted)">Frees tech lead time; rigid template = high confidence</td>
+          </tr>
+          <tr style="border-bottom:1px solid #222">
+            <td style="padding:6px 10px;color:#fff;font-weight:700">6</td>
+            <td style="padding:6px 10px;color:#fff">QE Test Scaffolding</td>
+            <td style="padding:6px 10px"><span class="tag tag-orange" style="font-size:10px">AI</span></td>
+            <td style="padding:6px 10px;color:#ee0000">High</td>
+            <td style="padding:6px 10px;color:#69db7c">High</td>
+            <td style="padding:6px 10px;color:var(--rh-muted)">Highest leverage but needs codebase context registry first</td>
+          </tr>
+          <tr>
+            <td style="padding:6px 10px;color:#fff;font-weight:700">7</td>
+            <td style="padding:6px 10px;color:#fff">Duplicate Bug Detection</td>
+            <td style="padding:6px 10px"><span class="tag tag-orange" style="font-size:10px">AI</span></td>
+            <td style="padding:6px 10px;color:#ec7a08">Medium</td>
+            <td style="padding:6px 10px;color:#ec7a08">Medium</td>
+            <td style="padding:6px 10px;color:var(--rh-muted)">Depends on embedding infra; deferred until triage agent ships</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ══ SLIDE 12 — ROADMAP ══ -->
+<div class="slide" id="s12">
+  <div class="slide-header">
+    <div><div class="label">Roadmap · 2026</div><h2>What's Shipped, What's Next</h2></div>
+  </div>
+  <div class="slide-body" style="flex-direction:column;padding-bottom:68px;gap:12px">
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;flex:1;overflow:hidden">
+      <div class="card">
+        <div class="card-title" style="color:#69db7c">✓ Shipped / Done</div>
+        <div class="step-list" style="gap:9px">
+          <div class="step"><div class="step-num" style="background:#3e8635;font-size:10px">✓</div><div class="step-txt"><div class="title">CodeRabbit AI Review</div><div class="desc">All PRs auto-reviewed (MTV-5112)</div></div></div>
+          <div class="step"><div class="step-num" style="background:#3e8635;font-size:10px">✓</div><div class="step-txt"><div class="title">AGENTS.md</div><div class="desc">AI context for forklift-console-plugin (MTV-5111)</div></div></div>
+          <div class="step"><div class="step-num" style="background:#3e8635;font-size:10px">✓</div><div class="step-txt"><div class="title">mtv-agent repo</div><div class="desc">Agentic migration assistant live</div></div></div>
+          <div class="step"><div class="step-num" style="background:#3e8635;font-size:10px">✓</div><div class="step-txt"><div class="title">oma-service-mcp</div><div class="desc">MCP orchestration layer live</div></div></div>
+          <div class="step"><div class="step-num" style="background:#3e8635;font-size:10px">✓</div><div class="step-txt"><div class="title">Forklift 2.11.x GA</div><div class="desc">Current shipping version</div></div></div>
+          <div class="step"><div class="step-num" style="background:#3e8635;font-size:10px">✓</div><div class="step-txt"><div class="title">Dell PowerStore XCOPY</div><div class="desc">Storage offload for Dell arrays operational</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:#ec7a08">~ In Progress · Q2 2026</div>
+        <div class="step-list" style="gap:9px">
+          <div class="step"><div class="step-num" style="background:#ec7a08;font-size:10px">~</div><div class="step-txt"><div class="title">Context Registry</div><div class="desc">Spike → production (MTV-5239)</div></div></div>
+          <div class="step"><div class="step-num" style="background:#ec7a08;font-size:10px">~</div><div class="step-txt"><div class="title">UI PF5 Modernization</div><div class="desc">5+ epics open (MTV-5492–5500)</div></div></div>
+          <div class="step"><div class="step-num" style="background:#ec7a08;font-size:10px">~</div><div class="step-txt"><div class="title">HPE / Pure / IBM XCOPY</div><div class="desc">Additional storage vendor support</div></div></div>
+          <div class="step"><div class="step-num" style="background:#ec7a08;font-size:10px">~</div><div class="step-txt"><div class="title">HyperV iSCSI Provider</div><div class="desc">iSCSI path for Hyper-V sources</div></div></div>
+          <div class="step"><div class="step-num" style="background:#ec7a08;font-size:10px">~</div><div class="step-txt"><div class="title">CCLM Phase 2</div><div class="desc">Controller + UI integration</div></div></div>
+          <div class="step"><div class="step-num" style="background:#ec7a08;font-size:10px">~</div><div class="step-txt"><div class="title">Forklift 2.12 dev</div><div class="desc">Next major version active development</div></div></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title" style="color:#4fc3f7">○ Planned · H2 2026</div>
+        <div class="step-list" style="gap:9px">
+          <div class="step"><div class="step-num" style="background:#0066cc;font-size:10px">○</div><div class="step-txt"><div class="title">Automated Jira Triage</div><div class="desc">AI-powered ticket routing via mtv-agent</div></div></div>
+          <div class="step"><div class="step-num" style="background:#0066cc;font-size:10px">○</div><div class="step-txt"><div class="title">RE Automation (Steps I–IV)</div><div class="desc">Z-release versioning automated</div></div></div>
+          <div class="step"><div class="step-num" style="background:#0066cc;font-size:10px">○</div><div class="step-txt"><div class="title">Engineering Dashboard</div><div class="desc">Live workstream health visibility</div></div></div>
+          <div class="step"><div class="step-num" style="background:#0066cc;font-size:10px">○</div><div class="step-txt"><div class="title">AI Test Generation</div><div class="desc">QE story → test skeleton</div></div></div>
+          <div class="step"><div class="step-num" style="background:#0066cc;font-size:10px">○</div><div class="step-txt"><div class="title">Full AGENTS.md Coverage</div><div class="desc">Context in all 20 active repos</div></div></div>
+          <div class="step"><div class="step-num" style="background:#0066cc;font-size:10px">○</div><div class="step-txt"><div class="title">Duplicate Bug Detection</div><div class="desc">Semantic similarity check on ticket filing</div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div><!-- /deck -->
+
+<div id="nav"></div>
+<button id="prev">&#8592;</button>
+<div id="slide-counter"></div>
+<button id="next">&#8594;</button>
+
+<script>
+const slides  = document.querySelectorAll('.slide');
+const nav     = document.getElementById('nav');
+const counter = document.getElementById('slide-counter');
+let current   = 0;
+
+slides.forEach((_, i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i === 0 ? ' active' : '');
+  d.title = `Slide ${i+1}`;
+  d.addEventListener('click', () => goTo(i));
+  nav.appendChild(d);
+});
+
+function goTo(n) {
+  slides[current].classList.remove('active');
+  nav.children[current].classList.remove('active');
+  current = (n + slides.length) % slides.length;
+  slides[current].classList.add('active');
+  nav.children[current].classList.add('active');
+  counter.textContent = `${current + 1} / ${slides.length}`;
+}
+
+document.getElementById('prev').addEventListener('click', () => goTo(current - 1));
+document.getElementById('next').addEventListener('click', () => goTo(current + 1));
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') goTo(current + 1);
+  if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')   goTo(current - 1);
+});
+counter.textContent = `1 / ${slides.length}`;
+
+/* ─── Charts ─── */
+Chart.defaults.color = '#8a8a8a';
+Chart.defaults.borderColor = '#2e2e2e';
+Chart.defaults.font.family = "'Segoe UI', Arial, sans-serif";
+
+// Slide 4 – Status donut
+new Chart(document.getElementById('statusChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Closed','Verified','New','In Progress / ASSIGNED','MODIFIED','ON_QA / POST','Testing','Release Pending','Planning'],
+    datasets: [{
+      data: [38, 12, 20, 12, 6, 5, 3, 2, 2],
+      backgroundColor: ['#444','#666','#4fc3f7','#ee0000','#ec7a08','#ff9800','#ef5350','#a18fff','#4caf50'],
+      borderColor: '#151515', borderWidth: 2, hoverOffset: 8
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'right', labels: { boxWidth: 11, font: { size: 10 } } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ~${ctx.raw}%` } }
+    },
+    cutout: '58%'
+  }
+});
+
+// Slide 4 – Type bar
+new Chart(document.getElementById('typeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['Bug','Story','Task','Epic','Sub-task','Feature Request','Vulnerability'],
+    datasets: [{
+      label: '% of total',
+      data: [32, 27, 22, 9, 6, 3, 1],
+      backgroundColor: ['#ee0000','#4fc3f7','#f4c430','#a18fff','#90caf9','#69db7c','#ef5350'],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: '#2e2e2e' }, ticks: { callback: v => v + '%' }, max: 38 },
+      y: { grid: { display: false } }
+    }
+  }
+});
+
+// Slide 5 – Component bar
+new Chart(document.getElementById('componentChart'), {
+  type: 'bar',
+  data: {
+    labels: ['User Interface','Controller','Storage Offload','QE-Task','CI / Konflux','Documentation','CCLM','Guest / Windows','Operator','Security','Inventory','Scale&Perf-QE','Must Gather'],
+    datasets: [{
+      label: 'Relative activity',
+      data: [95, 90, 85, 75, 65, 55, 45, 42, 38, 32, 28, 25, 20],
+      backgroundColor: ['#4fc3f7','#ee0000','#ec7a08','#f4c430','#90caf9','#80cbc4','#009596','#ce93d8','#a5d6a7','#ef9a9a','#ffe082','#b0bec5','#bcaaa4'],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    indexAxis: 'y',
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` Relative activity: ${ctx.raw}` } } },
+    scales: {
+      x: { grid: { color: '#2e2e2e' }, ticks: { display: false }, max: 110 },
+      y: { grid: { display: false }, ticks: { font: { size: 10 } } }
+    }
+  }
+});
+
+// Slide 8 – Contributor workstream
+new Chart(document.getElementById('contribChart'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Controller / HyperV','User Interface','Storage Offload / XCOPY','QE','Agentic SDLC / CI','Documentation','CCLM','EC2 / Windows'],
+    datasets: [{
+      data: [22, 18, 20, 18, 8, 5, 6, 3],
+      backgroundColor: ['#ee0000','#4fc3f7','#ec7a08','#f4c430','#a18fff','#80cbc4','#009596','#ce93d8'],
+      borderColor: '#151515', borderWidth: 2
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: {
+      legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10 } } },
+      tooltip: { callbacks: { label: ctx => ` ${ctx.label}: ${ctx.raw}%` } }
+    },
+    cutout: '52%'
+  }
+});
+
+// Slide 9 – PR age
+new Chart(document.getElementById('prAgeChart'), {
+  type: 'bar',
+  data: {
+    labels: ['< 1 day','1–7 days','7–30 days','30–90 days','> 90 days'],
+    datasets: [{
+      label: '% of open PRs',
+      data: [15, 28, 32, 18, 7],
+      backgroundColor: ['#69db7c','#f4c430','#ec7a08','#ee0000','#5a0000'],
+      borderRadius: 4, borderSkipped: false
+    }]
+  },
+  options: {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false }, tooltip: { callbacks: { label: ctx => ` ~${ctx.raw}% of open PRs` } } },
+    scales: {
+      x: { grid: { display: false } },
+      y: { grid: { color: '#2e2e2e' }, ticks: { callback: v => v + '%' }, max: 38 }
+    }
+  }
+});
+</script>
+</body>
+</html>
